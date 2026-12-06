@@ -124,3 +124,31 @@ def test_galati_offline(root, tmp_path, monkeypatch):
     assert {"flagged", "share_flagged", "in_event"} <= set(per.columns)
     st = json.loads((out / "galati_summary.json").read_text())
     assert st["tiles"] == 2 and st["passes"] == len(dates)
+
+
+def test_cp4_offline(root, tmp_path, monkeypatch):
+    """LORO + source ablation + Galați scoring on the synthetic set (S2 bands added here)."""
+    import pandas as pd
+
+    from h8twin import galati as G
+
+    rng = np.random.default_rng(1)
+    for seq in ("0001", "0002", "0003"):
+        for b in ("B01", "B02", "B03", "B04", "B05", "B06", "B07", "B08", "B8A", "B09", "B11", "B12"):
+            _tif(root / seq / f"S2_{seq}_{b}.tif", rng.uniform(500, 3000, (20, 20)))
+    out = tmp_path / "out"
+    small = G.Grid(560000, 5040000, 2, 1)
+    monkeypatch.setattr(G, "make_grid", lambda aoi=None: small)
+    dates = pd.date_range("2024-08-01", "2024-09-20", freq="6D")
+    passes = pd.DataFrame({"date": dates, "orbit": "ASCENDING", "rel_orbit": 7})
+    passes["pass_id"] = passes.date.dt.strftime("%Y-%m-%d") + "_ASC_7"
+    monkeypatch.setattr(G, "search_passes", lambda start, end, aoi=None: passes.assign(vv="", vh=""))
+    monkeypatch.setattr(G, "read_pass", lambda group, grid: rng.normal(-12, 2, (2, *grid.shape)).astype("float32"))
+    main(["cp4", "--root", str(root), "--out", str(out), "--jobs", "1", "--n-boot", "50"])
+    oof = pd.read_csv(out / "cp4_oof_H8.csv")
+    assert len(oof) == 12 and oof.region.nunique() == 2
+    assert oof.s2_age_days.notna().sum() > 0           # S2 of 2019-01-03 matches S1 of 01-07 and 01-13
+    res = pd.read_csv(out / "results_cp4_H8.csv")
+    assert {"loro_pooled", "paired_diff", "per_region", "calibration"} <= set(res.row_type)
+    sc = pd.read_csv(out / "galati_scores_cp4.csv")
+    assert {"A0", "A1", "A4"} <= set(sc.columns) and "A5" not in sc.columns
