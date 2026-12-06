@@ -1,0 +1,6 @@
+rule,name,score,threshold,fa_30d_cal,fa_30d_test,fa_month_test_max,alarms_test,test_passes_with_alarm,event_auc_fep,event_auc_del,event_hits_fep,n_fep,event_hits_del,n_del,event_false_in_aoi,event_alarms_outside_aoi,event_alarms,n_tiles,n_aoi_tiles
+R1,"M2 (SEN12FLOOD), P ≥ 0,5",A0,0.5,243.9329,351.9079,618,1783,1.0,0.4,0.4929,8,10,9,10,10,45,64,80,24
+R2,"M2, prior corectat, P' ≥ 0,5",A0,0.6497,195.0,299.6053,556,1518,1.0,0.4,0.4929,6,10,7,10,8,37,52,80,24
+R3,"M2, prag calibrat pe Galați (q99,5)",A0,0.9949,2.9268,8.4868,16,43,0.4211,0.4,0.4929,0,10,0,10,0,0,0,80,24
+R4,"model doar pe istoric S1, P ≥ 0,5",A4,0.5,402.8049,409.3421,468,2074,1.0,0.0714,0.1,2,10,2,10,13,43,58,80,24
+R5,"anomalie relativă (z apă nouă) ≥ q99,5",z_new_dark,11.8962,2.8354,3.9474,9,20,0.3158,0.9786,0.8929,4,10,3,10,0,1,5,80,24
